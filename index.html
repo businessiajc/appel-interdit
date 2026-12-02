@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<title>Démarchage téléphonique : cet appel était-il interdit ?</title>
+<meta name="description" content="Entrez la date, l'heure et le motif d'un appel commercial : l'outil applique les règles en vigueur depuis le 11 août 2026, tient le compte des appels et prépare le texte du signalement.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --encre:#17202a; --gris:#56616c; --trait:#d9dde1; --fond:#f7f6f3; --carte:#fff; --accent:#1d5c4a; --non:#9b2c1f; --doute:#8a5a00; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--fond); color:var(--encre); font:17px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width:44rem; margin:0 auto; padding:2rem 1rem 4rem; }
+  h1 { font-size:1.9rem; line-height:1.2; margin:0 0 .6rem; }
+  h2 { font-size:1.25rem; margin:2.4rem 0 .6rem; }
+  p { margin:.5rem 0; }
+  form, .bloc { background:var(--carte); border:1px solid var(--trait); border-radius:4px; padding:1.1rem; margin-top:1.2rem; }
+  label { display:block; font:600 .9rem/1.3 system-ui, sans-serif; margin:.9rem 0 .25rem; }
+  form > label:first-child { margin-top:0; }
+  input, select, textarea { width:100%; font:1rem system-ui, sans-serif; padding:.5rem; border:1px solid #aab1b8; border-radius:3px; background:#fff; color:var(--encre); }
+  .deux { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:0 .8rem; }
+  .deux label { margin-top:0; }
+  button { font:600 .95rem system-ui, sans-serif; padding:.6rem 1rem; border-radius:3px; border:1px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; margin:1rem .5rem 0 0; }
+  button.sec { background:#fff; color:var(--accent); }
+  button.lien { border:0; background:none; color:var(--non); padding:0; margin:0; font-weight:400; text-decoration:underline; }
+  #resultat:empty { display:none; }
+  .verdict { font-size:1.2rem; font-weight:700; }
+  .interdit .verdict { color:var(--non); } .a_verifier .verdict { color:var(--doute); } .rien .verdict { color:var(--accent); }
+  .note { color:var(--gris); font-size:.95rem; }
+  li { margin:.35rem 0; overflow-wrap:anywhere; }
+  textarea { min-height:14rem; font:.9rem/1.45 ui-monospace, Consolas, monospace; }
+  a { color:var(--accent); overflow-wrap:anywhere; }
+  footer { border-top:1px solid var(--trait); margin-top:2.5rem; padding-top:1rem; color:var(--gris); font-size:.9rem; }
+  @media (max-width:420px) { .deux { grid-template-columns:minmax(0,1fr); } .deux label { margin-top:.9rem; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Cet appel commercial était-il interdit ?</h1>
+<p>Depuis le 11 août 2026, une entreprise doit en principe avoir votre accord avant de vous démarcher par téléphone. Il reste des cas permis, avec des jours, des horaires et un nombre d'appels limités. Répondez à six questions.</p>
+
+<form id="f" autocomplete="off">
+  <div class="deux">
+    <div><label for="date">Date de l'appel</label><input type="date" id="date" required></div>
+    <div><label for="heure">Heure (la vôtre)</label><input type="time" id="heure" required></div>
+  </div>
+  <label for="pro">Entreprise qui appelait</label><input id="pro" maxlength="80" placeholder="Nom précis annoncé au téléphone">
+  <label for="numero">Numéro affiché (facultatif)</label><input id="numero" maxlength="30" inputmode="tel">
+  <label for="objet">L'appel portait sur</label>
+  <select id="objet" required>
+    <option value="">Choisir</option>
+    <option value="autre">un produit ou un service (hors les deux cas ci-dessous)</option>
+    <option value="travaux">travaux, équipements ou prestations pour le logement : économies d'énergie, énergies renouvelables, âge ou handicap</option>
+    <option value="presse">un journal ou un magazine</option>
+    <option value="inconnu">je ne sais pas (appel manqué, raccroché)</option>
+  </select>
+  <label for="contrat">Avez-vous un contrat en cours avec cette entreprise, et l'appel le concernait-il ?</label>
+  <select id="contrat" required><option value="">Choisir</option><option value="non">Non</option><option value="oui">Oui</option></select>
+  <label for="accord">Aviez-vous accepté d'être appelé par elle ?</label>
+  <select id="accord" required>
+    <option value="">Choisir</option>
+    <option value="non">Non</option>
+    <option value="oui">Oui, il y a moins d'un an, pour ce type d'offre</option>
+    <option value="retire">J'avais accepté, puis retiré mon accord avant l'appel</option>
+    <option value="perime">J'avais accepté, mais il y a plus d'un an ou pour une durée déjà finie</option>
+    <option value="doute">Je ne sais pas</option>
+  </select>
+  <div id="blocRappel" hidden>
+    <label for="rappel">Aviez-vous demandé à être rappelé à ce sujet, dans les 5 jours ouvrables précédents ?</label>
+    <select id="rappel"><option value="non">Non</option><option value="oui">Oui</option></select>
+  </div>
+  <label for="rdv">Aviez-vous accepté d'être appelé précisément ce jour-là à cette heure-là ?</label>
+  <select id="rdv"><option value="non">Non</option><option value="oui">Oui</option></select>
+  <button type="submit">Vérifier</button>
+  <button type="button" class="sec" id="noter">Vérifier et noter dans mon journal</button>
+</form>
+
+<div id="resultat" class="bloc" aria-live="polite"></div>
+
+<h2>Mon journal d'appels</h2>
+<p class="note">Notez chaque appel, même manqué si vous connaissez l'entreprise : les tentatives comptent dans la limite de 4 en 30 jours. Le journal reste dans ce navigateur. Rien n'est envoyé.</p>
+<ul id="journal"></ul>
+<button type="button" class="sec" id="preparer">Préparer le texte du signalement</button>
+<div id="blocTexte" hidden>
+  <label for="texte">Texte à relire, puis à coller sur SignalConso</label>
+  <textarea id="texte"></textarea>
+  <p class="note">Signalement : <a href="https://signal.conso.gouv.fr" rel="noopener">signal.conso.gouv.fr</a>. Pour un appel manqué qui pousse à rappeler un numéro surtaxé (spam vocal), c'est le 33700 : envoyez « spam vocal » suivi du numéro.</p>
+</div>
+
+<h2>Ce que dit la loi, en bref</h2>
+<ul>
+  <li>Accord préalable obligatoire, sauf appel lié à un contrat en cours (L223-1) ou proposition de presse (L223-5).</li>
+  <li>Travaux d'économies d'énergie, énergies renouvelables, adaptation du logement : démarchage interdit même avec accord, sauf contrat en cours (L223-1). Répondre à votre propre demande de rappel n'est pas traité comme du démarchage, sous conditions (R223-4).</li>
+  <li>Du lundi au vendredi hors jours fériés, de 10 h à 13 h et de 14 h à 20 h ; 4 appels ou tentatives au maximum par entreprise en 30 jours (D223-9).</li>
+  <li>Un contrat conclu à la suite d'un démarchage qui enfreint L223-1 est nul (L223-1).</li>
+</ul>
+<p class="note">Articles du Code de la consommation, lus sur <a href="https://www.legifrance.gouv.fr/codes/id/LEGISCTA000054491445" rel="noopener">Légifrance</a> le 2 décembre 2026. Fiche pratique : <a href="https://www.service-public.gouv.fr/particuliers/vosdroits/F33267" rel="noopener">service-public F33267</a>.</p>
+
+<footer>
+  <p>Information générale, pas un conseil juridique. L'outil ne couvre pas les règles propres à l'assurance ou au compte formation, ni les jours fériés locaux (Alsace-Moselle, outre-mer). Un verdict repose sur vos réponses.</p>
+  <p>Outil gratuit, sans publicité ni mesure d'audience, écrit avec l'aide d'une IA. Hébergé par GitHub Pages (GitHub, Inc.). <a href="https://github.com/businessiajc/appel-interdit" rel="noopener">Code source</a>.</p>
+</footer>
+</main>
+<script src="regles.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var CLE = "appel-interdit-journal";
+  var memoire = [];
+  function lire() { try { var x = JSON.parse(localStorage.getItem(CLE)); return Array.isArray(x) ? x : memoire; } catch (e) { return memoire; } }
+  function ecrire(j) { memoire = j; try { localStorage.setItem(CLE, JSON.stringify(j)); return true; } catch (e) { return false; } }
+  function saisie() {
+    var a = { id: String(Date.now()) + Math.random().toString(36).slice(2, 7) };
+    ["date", "heure", "pro", "numero", "objet", "contrat", "accord", "rappel", "rdv"].forEach(function (k) { a[k] = $(k).value.trim(); });
+    if (a.objet !== "travaux") a.rappel = "non";
+    a.heure = a.heure.slice(0, 5);
+    return a;
+  }
+  function el(nom, texte, classe) { var e = document.createElement(nom); if (texte) e.textContent = texte; if (classe) e.className = classe; return e; }
+  var TITRES = {
+    interdit: "D'après vos réponses, cet appel enfreint la loi.",
+    a_verifier: "Impossible de trancher : demandez la preuve de votre accord.",
+    rien: "D'après vos réponses, aucune des règles vérifiées ici n'est enfreinte.",
+    hors_champ: "Hors du champ de cet outil.",
+    incomplet: "Il manque une information."
+  };
+  function afficher(r, ajout) {
+    var z = $("resultat");
+    z.textContent = "";
+    z.className = "bloc " + r.verdict;
+    z.appendChild(el("p", TITRES[r.verdict], "verdict"));
+    if (r.motifs.length) {
+      var u = el("ul");
+      r.motifs.forEach(function (m) { u.appendChild(el("li", m.texte + " (" + m.article + ")")); });
+      z.appendChild(u);
+    }
+    r.doutes.concat(r.notes).forEach(function (t) { z.appendChild(el("p", t, "note")); });
+    if (ajout) z.appendChild(el("p", ajout, "note"));
+    z.scrollIntoView({ block: "nearest" });
+  }
+  function lister() {
+    var j = lire().slice().sort(function (a, b) { return (b.date + b.heure).localeCompare(a.date + a.heure); });
+    var u = $("journal");
+    u.textContent = "";
+    if (!j.length) u.appendChild(el("li", "Aucun appel noté.", "note"));
+    j.forEach(function (a) {
+      var r = Regles.analyser(a, j);
+      var li = el("li", a.date.split("-").reverse().join("/") + " " + a.heure + ", " + (a.pro || "entreprise inconnue") + " : " +
+        (r.verdict === "interdit" ? "interdit" : r.verdict === "a_verifier" ? "à vérifier" : "rien relevé") + ". ");
+      var b = el("button", "Retirer", "lien");
+      b.type = "button";
+      b.onclick = function () { ecrire(lire().filter(function (x) { return x.id !== a.id; })); $("blocTexte").hidden = true; lister(); };
+      li.appendChild(b);
+      u.appendChild(li);
+    });
+  }
+  $("objet").onchange = function () { $("blocRappel").hidden = this.value !== "travaux"; };
+  function meme(x, a) { return x.date === a.date && x.heure === a.heure && Regles.cle(x.pro) === Regles.cle(a.pro); }
+  $("f").onsubmit = function (e) {
+    e.preventDefault();
+    var a = saisie();
+    afficher(Regles.analyser(a, lire().filter(function (x) { return !meme(x, a); })));
+  };
+  $("noter").onclick = function () {
+    if (!$("f").reportValidity()) return;
+    var a = saisie(), j = lire();
+    var autres = j.filter(function (x) { return !meme(x, a); });
+    var deja = autres.length < j.length;
+    var garde = ecrire(autres.concat(a));
+    afficher(Regles.analyser(a, autres.concat(a)),
+      !garde ? "Votre navigateur refuse l'enregistrement : le journal sera perdu à la fermeture." : deja ? "Appel du journal mis à jour." : "Appel noté.");
+    $("blocTexte").hidden = true;
+    lister();
+  };
+  $("preparer").onclick = function () {
+    var t = Regles.signalement(lire());
+    $("blocTexte").hidden = false;
+    $("texte").value = t || "Aucun appel du journal n'est relevé comme interdit.";
+  };
+  lister();
+})();
+</script>
+</body>
+</html>
